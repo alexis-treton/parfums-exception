@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Promotions Parfums d'exception</title>
+  <link rel="stylesheet" href="dataTables.min.css">
+  <style>
+    body { margin: 2rem; font-family: sans-serif; color: #171717; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+    p { color: #555; margin-top: 0; }
+    .filtres { display: flex; gap: 1rem; align-items: end; margin: 1rem 0; flex-wrap: wrap; }
+    label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 0.25rem; }
+    select, input { font: inherit; padding: 0.35rem 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Parfums d'exception · entrées et sorties</h1>
+  <p>0 mouvement. Le plus récent est en haut.</p>
+  <div class="filtres">
+    <label>Du <input type="date" id="filtre-debut"></label>
+    <label>Au <input type="date" id="filtre-fin"></label>
+    <label>Mouvement
+      <select id="filtre-mouvement">
+        <option value="">Tous</option>
+        <option value="Entrée">Entrées</option>
+        <option value="Sortie">Sorties</option>
+      </select>
+    </label>
+  </div>
+  <table id="journal" class="display" style="width:100%">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Mouvement</th>
+        <th>Marque</th>
+        <th>Nom</th>
+        <th>Remise</th>
+        <th>Prix</th>
+        <th>Lien</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+    </tbody>
+  </table>
+  <script src="jquery.min.js"></script>
+  <script src="dataTables.min.js"></script>
+  <script>
+    const table = new DataTable("#journal", {
+      pageLength: 50,
+      lengthChange: false,
+      order: [[0, "desc"]],
+      language: {
+        search: "Filtrer :",
+        info: "_START_–_END_ sur _TOTAL_",
+        infoEmpty: "Aucune ligne",
+        infoFiltered: "(filtré sur _MAX_)",
+        emptyTable: "Aucun mouvement",
+        zeroRecords: "Aucun mouvement",
+        paginate: { first: "Premier", previous: "Précédent", next: "Suivant", last: "Dernier" }
+      }
+    });
+    function appliquer() {
+      table.draw();
+    }
+    document.querySelectorAll("#filtre-debut, #filtre-fin, #filtre-mouvement")
+      .forEach((champ) => champ.addEventListener("change", appliquer));
+    DataTable.ext.search.push(function (settings, _data, index) {
+      if (settings.nTable.id !== "journal") return true;
+      const noeud = settings.aoData[index].nTr;
+      const jour = noeud.querySelector("td").nextElementSibling.dataset.jour;
+      const mouvement = noeud.children[1].textContent;
+      const debut = document.getElementById("filtre-debut").value;
+      const fin = document.getElementById("filtre-fin").value;
+      const voulu = document.getElementById("filtre-mouvement").value;
+      if (voulu && mouvement !== voulu) return false;
+      if (debut && jour < debut) return false;
+      if (fin && jour > fin) return false;
+      return true;
+    });
+  </script>
+</body>
+</html>
