@@ -2,47 +2,473 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Promotions Parfums d'exception</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="dataTables.min.css?v=b5e2a3a665">
   <style>
-    body { margin: 2rem; font-family: sans-serif; color: #171717; }
-    h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
-    p { color: #555; margin-top: 0; }
-    .filtres { display: flex; gap: 1rem; align-items: end; margin: 1rem 0; flex-wrap: wrap; }
-    label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 0.25rem; }
-    select, input { font: inherit; padding: 0.35rem 0.5rem; }
+    :root {
+      --ink: #1c1612;
+      --ink-soft: #5c5148;
+      --muted: #8a7d72;
+      --paper: #f4efe6;
+      --paper-deep: #ebe3d6;
+      --card: #fffcf7;
+      --line: rgba(28, 22, 18, 0.1);
+      --gold: #9a7340;
+      --gold-soft: #c4a36a;
+      --burgundy: #7a3040;
+      --burgundy-soft: #f3e4e7;
+      --sage: #2f5d4a;
+      --sage-soft: #e3efe9;
+      --shadow: 0 18px 50px rgba(48, 32, 18, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Outfit, "Segoe UI", sans-serif;
+      font-weight: 400;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(196, 163, 106, 0.22), transparent 55%),
+        radial-gradient(900px 420px at 100% 0%, rgba(122, 48, 64, 0.08), transparent 50%),
+        linear-gradient(180deg, #f7f2ea 0%, var(--paper) 42%, #efe7db 100%);
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.4rem 0 3.5rem;
+    }
+
+    .entete {
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .marque {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: fit-content;
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .marque::before {
+      content: "";
+      width: 1.6rem;
+      height: 1px;
+      background: var(--gold-soft);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.1rem, 4vw, 3.15rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .sous-titre {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 1rem;
+    }
+
+    .panneau {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .filtres {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .filtres label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    select, input[type="date"] {
+      width: 100%;
+      min-height: 2.7rem;
+      padding: 0.55rem 0.8rem;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus, input[type="date"]:focus, .dt-search input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(154, 115, 64, 0.16);
+    }
+
+    .journal-carte {
+      overflow: hidden;
+      padding: 0.55rem 0.85rem 0.85rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.dataTable {
+      width: 100% !important;
+      margin: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    table.dataTable thead th {
+      padding: 1rem 1.05rem 0.85rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: transparent;
+      border-bottom: 1px solid var(--line);
+    }
+
+    table.dataTable tbody td {
+      padding: 1.05rem 1.05rem;
+      vertical-align: middle;
+      border-top: 1px solid rgba(28, 22, 18, 0.06);
+      background: transparent;
+      box-shadow: none !important;
+    }
+
+    table.dataTable.display > tbody > tr > *,
+    table.dataTable.display > tbody > tr:first-child > * {
+      border-top-color: rgba(28, 22, 18, 0.06);
+    }
+
+    table.dataTable.display tbody tr:hover > *,
+    table.dataTable.hover tbody tr:hover > * {
+      background: rgba(196, 163, 106, 0.08);
+      box-shadow: none !important;
+    }
+
+    table.dataTable tbody td.dt-empty {
+      padding: 2.6rem 1rem;
+      color: var(--ink-soft);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .date-cell {
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .badge.sortie {
+      color: var(--burgundy);
+      background: var(--burgundy-soft);
+    }
+
+    .badge.entree {
+      color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .marque-cell {
+      font-weight: 500;
+    }
+
+    .nom-cell {
+      max-width: 22rem;
+      line-height: 1.35;
+    }
+
+    .remise {
+      color: var(--burgundy);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .prix {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .lien-offre {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 3.4rem;
+      padding: 0.38rem 0.75rem;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      background: var(--paper-deep);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lien-offre:hover {
+      color: #fff;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    div.dt-container {
+      color: var(--ink);
+    }
+
+    div.dt-container div.dt-layout-row {
+      width: auto;
+      margin: 0.7rem 0;
+    }
+
+    div.dt-container .dt-search label,
+    div.dt-container .dt-info {
+      color: var(--ink-soft);
+      font-size: 0.88rem;
+    }
+
+    div.dt-container .dt-search input {
+      min-width: min(16rem, 70vw);
+      margin-left: 0.55rem;
+      padding: 0.5rem 0.75rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    div.dt-container .dt-paging .dt-paging-button {
+      min-width: 2.2rem;
+      margin-left: 0.25rem;
+      padding: 0.4rem 0.75rem;
+      color: var(--ink) !important;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+    }
+
+    div.dt-container .dt-paging .dt-paging-button.current,
+    div.dt-container .dt-paging .dt-paging-button.current:hover {
+      color: var(--ink) !important;
+      border-color: var(--line);
+      background: var(--paper-deep);
+    }
+
+    div.dt-container .dt-paging .dt-paging-button:hover {
+      color: #fff !important;
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+
+    div.dt-container .dt-paging .dt-paging-button.disabled,
+    div.dt-container .dt-paging .dt-paging-button.disabled:hover {
+      color: var(--muted) !important;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:before,
+    table.dataTable thead > tr > th.dt-orderable-desc span.dt-column-order:after,
+    table.dataTable thead > tr > th.dt-ordering-asc span.dt-column-order:before,
+    table.dataTable thead > tr > th.dt-ordering-desc span.dt-column-order:after {
+      color: var(--gold);
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 1.2rem, 1120px);
+        padding-top: 1.5rem;
+      }
+
+      .filtres {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+
+      .nom-cell { max-width: none; }
+
+      .table-wrap { overflow: visible; }
+
+      table.dataTable,
+      table.dataTable tbody,
+      table.dataTable tr,
+      table.dataTable td {
+        display: block;
+        width: 100% !important;
+      }
+
+      table.dataTable thead,
+      table.dataTable thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        padding: 0.35rem 0.85rem 0.7rem;
+      }
+
+      table.dataTable thead th {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.38rem 1.7rem 0.38rem 0.7rem;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+      }
+
+      table.dataTable tbody tr {
+        width: auto !important;
+        margin: 0 0 0.75rem;
+        padding: 0.35rem 0.9rem 0.55rem;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+
+      table.dataTable tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.55rem 0;
+        border-top: 1px solid rgba(28, 22, 18, 0.06);
+        white-space: normal;
+      }
+
+      table.dataTable tbody td:first-child { border-top: 0; }
+
+      table.dataTable tbody td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        color: var(--muted);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      table.dataTable tbody td.dt-empty {
+        display: block;
+        padding: 1.8rem 0.4rem;
+      }
+
+      table.dataTable tbody td.dt-empty::before { content: none; }
+
+      .date-cell { white-space: nowrap; }
+
+      .journal-carte {
+        padding: 0.7rem 0.75rem 0.8rem;
+      }
+
+      div.dt-container div.dt-layout-row {
+        width: auto;
+        margin: 0.55rem 0;
+      }
+
+      div.dt-container .dt-paging {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.15rem;
+      }
+
+      div.dt-container .dt-paging .dt-paging-button {
+        min-width: 0;
+        margin-left: 0;
+        padding: 0.35rem 0.48rem;
+        font-size: 0.82rem;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>Parfums d'exception · entrées et sorties</h1>
-  <p>12 mouvements. Le plus récent est en haut.</p>
-  <div class="filtres">
-    <label>Du <input type="date" id="filtre-debut"></label>
-    <label>Au <input type="date" id="filtre-fin"></label>
-    <label>Mouvement
-      <select id="filtre-mouvement">
-        <option value="">Tous</option>
-        <option value="Entrée">Entrées</option>
-        <option value="Sortie">Sorties</option>
-      </select>
-    </label>
-  </div>
-  <table id="journal" class="display" style="width:100%">
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Mouvement</th>
-        <th>Marque</th>
-        <th>Nom</th>
-        <th>Remise</th>
-        <th>Prix</th>
-        <th>Lien</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td data-order="2026-12-28T22:24+01:00">28/12/2026 22:24</td><td data-jour="2026-12-28">Sortie</td><td>Aesop</td><td>Karst Eau de Parfum</td><td data-order="30">-30 %</td><td>119,00 €</td><td><a href="https://www.galerieslafayette.com/p/karst+eau+de+parfum-aesop/201345704342/378">voir</a></td></tr><tr><td data-order="2026-12-28T13:31+01:00">28/12/2026 13:31</td><td data-jour="2026-12-28">Sortie</td><td>Anomalia Paris</td><td>Sabrage - Eau de parfum</td><td data-order="50">-50 %</td><td>117,50 €</td><td><a href="https://www.galerieslafayette.com/p/sabrage-sabrage+-+eau+de+parfum-anomalia+paris/99235275/378">voir</a></td></tr><tr><td data-order="2026-12-28T13:31+01:00">28/12/2026 13:31</td><td data-jour="2026-12-28">Sortie</td><td>Anomalia Paris</td><td>Sahara - Eau de parfum</td><td data-order="50">-50 %</td><td>117,50 €</td><td><a href="https://www.galerieslafayette.com/p/sahara+-+eau+de+parfum-anomalia+paris/12645841/378">voir</a></td></tr><tr><td data-order="2026-12-28T13:01+01:00">28/12/2026 13:01</td><td data-jour="2026-12-28">Sortie</td><td>Parle Moi De Parfum</td><td>Gardens of india / 79 — Gardens of India 79 Eau de Parfum</td><td data-order="50">-50 %</td><td>50,00 €</td><td><a href="https://www.galerieslafayette.com/p/gardens+of+india+79-gardens+of+india+79+eau+de+parfum-parle+moi+de+parfum/67859664/378">voir</a></td></tr><tr><td data-order="2026-12-28T09:45+01:00">28/12/2026 09:45</td><td data-jour="2026-12-28">Sortie</td><td>Aesop</td><td>Aurner Eau de Parfum</td><td data-order="30">-30 %</td><td>119,00 €</td><td><a href="https://www.galerieslafayette.com/p/aurner+eau+de+parfum-aesop/2013124251314/378">voir</a></td></tr><tr><td data-order="2026-12-28T07:45+01:00">28/12/2026 07:45</td><td data-jour="2026-12-28">Sortie</td><td>Parle Moi De Parfum</td><td>Une tonne de roses / 8 — Une Tonne de Roses 8 - Eau de Parfum</td><td data-order="50">-50 %</td><td>50,00 €</td><td><a href="https://www.galerieslafayette.com/p/une+tonne+de+roses+8-une+tonne+de+roses+8+-+eau+de+parfum-parle+moi+de+parfum/67859615/378">voir</a></td></tr><tr><td data-order="2026-12-28T06:00+01:00">28/12/2026 06:00</td><td data-jour="2026-12-28">Sortie</td><td>KILIAN PARIS</td><td>Good Girl Gone Bad — Brume Cheveux - Eau de parfum</td><td data-order="30">-30 %</td><td>77,00 €</td><td><a href="https://www.galerieslafayette.com/p/good+girl+gone+bad-brume+cheveux+-+eau+de+parfum-kilian+paris/83202912/378">voir</a></td></tr><tr><td data-order="2026-12-28T01:59+01:00">28/12/2026 01:59</td><td data-jour="2026-12-28">Entrée</td><td>KILIAN PARIS</td><td>Good Girl Gone Bad — Brume Cheveux - Eau de parfum</td><td data-order="30">-30 %</td><td>77,00 €</td><td><a href="https://www.galerieslafayette.com/p/good+girl+gone+bad-brume+cheveux+-+eau+de+parfum-kilian+paris/83202912/378">voir</a></td></tr><tr><td data-order="2026-12-28T01:59+01:00">28/12/2026 01:59</td><td data-jour="2026-12-28">Sortie</td><td>Granado</td><td>Vintage — Eau de Parfum Epoque Tropical</td><td data-order="-1"></td><td>150,00 €</td><td><a href="https://www.galerieslafayette.com/p/vintage-eau+de+parfum+epoque+tropical-granado/78871527/378">voir</a></td></tr><tr><td data-order="2026-12-27T23:59+01:00">27/12/2026 23:59</td><td data-jour="2026-12-27">Entrée</td><td>Aesop</td><td>Karst Eau de Parfum</td><td data-order="-1"></td><td>170,00 €</td><td><a href="https://www.galerieslafayette.com/p/karst+eau+de+parfum-aesop/201345704342/378">voir</a></td></tr><tr><td data-order="2026-12-27T23:44+01:00">27/12/2026 23:44</td><td data-jour="2026-12-27">Sortie</td><td>Aesop</td><td>Karst Eau de Parfum</td><td data-order="30">-30 %</td><td>119,00 €</td><td><a href="https://www.galerieslafayette.com/p/karst+eau+de+parfum-aesop/201345704342/378">voir</a></td></tr><tr><td data-order="2026-12-27T20:13+01:00">27/12/2026 20:13</td><td data-jour="2026-12-27">Sortie</td><td>Anomalia Paris</td><td>Concentré — Eau de Parfum Umbra Oud</td><td data-order="50">-50 %</td><td>127,50 €</td><td><a href="https://www.galerieslafayette.com/p/concentre-eau+de+parfum+umbra+oud-anomalia+paris/2013136917890/378">voir</a></td></tr>
-    </tbody>
-  </table>
+  <main class="page">
+    <header class="entete">
+      <span class="marque">Journal des soldes</span>
+      <h1>Parfums d'exception · entrées et sorties</h1>
+      <p class="sous-titre">12 mouvements. Le plus récent est en haut.</p>
+    </header>
+
+    <section class="panneau filtres" aria-label="Filtres du journal">
+      <label>Du <input type="date" id="filtre-debut"></label>
+      <label>Au <input type="date" id="filtre-fin"></label>
+      <label>Mouvement
+        <select id="filtre-mouvement">
+          <option value="">Tous</option>
+          <option value="Entrée">Entrées</option>
+          <option value="Sortie">Sorties</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="panneau journal-carte">
+      <div class="table-wrap">
+        <table id="journal" class="display" style="width:100%">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Mouvement</th>
+              <th>Marque</th>
+              <th>Nom</th>
+              <th>Remise</th>
+              <th>Prix</th>
+              <th>Lien</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="date-cell" data-label="Date" data-order="2026-12-28T22:24+01:00">28/12/2026 22:24</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Aesop</td><td class="nom-cell" data-label="Nom">Karst Eau de Parfum</td><td data-label="Remise" data-order="30"><span class="remise">-30 %</span></td><td class="prix" data-label="Prix">119,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/karst+eau+de+parfum-aesop/201345704342/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T13:31+01:00">28/12/2026 13:31</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Anomalia Paris</td><td class="nom-cell" data-label="Nom">Sabrage - Eau de parfum</td><td data-label="Remise" data-order="50"><span class="remise">-50 %</span></td><td class="prix" data-label="Prix">117,50 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/sabrage-sabrage+-+eau+de+parfum-anomalia+paris/99235275/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T13:31+01:00">28/12/2026 13:31</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Anomalia Paris</td><td class="nom-cell" data-label="Nom">Sahara - Eau de parfum</td><td data-label="Remise" data-order="50"><span class="remise">-50 %</span></td><td class="prix" data-label="Prix">117,50 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/sahara+-+eau+de+parfum-anomalia+paris/12645841/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T13:01+01:00">28/12/2026 13:01</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Parle Moi De Parfum</td><td class="nom-cell" data-label="Nom">Gardens of india / 79 — Gardens of India 79 Eau de Parfum</td><td data-label="Remise" data-order="50"><span class="remise">-50 %</span></td><td class="prix" data-label="Prix">50,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/gardens+of+india+79-gardens+of+india+79+eau+de+parfum-parle+moi+de+parfum/67859664/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T09:45+01:00">28/12/2026 09:45</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Aesop</td><td class="nom-cell" data-label="Nom">Aurner Eau de Parfum</td><td data-label="Remise" data-order="30"><span class="remise">-30 %</span></td><td class="prix" data-label="Prix">119,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/aurner+eau+de+parfum-aesop/2013124251314/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T07:45+01:00">28/12/2026 07:45</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Parle Moi De Parfum</td><td class="nom-cell" data-label="Nom">Une tonne de roses / 8 — Une Tonne de Roses 8 - Eau de Parfum</td><td data-label="Remise" data-order="50"><span class="remise">-50 %</span></td><td class="prix" data-label="Prix">50,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/une+tonne+de+roses+8-une+tonne+de+roses+8+-+eau+de+parfum-parle+moi+de+parfum/67859615/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T06:00+01:00">28/12/2026 06:00</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">KILIAN PARIS</td><td class="nom-cell" data-label="Nom">Good Girl Gone Bad — Brume Cheveux - Eau de parfum</td><td data-label="Remise" data-order="30"><span class="remise">-30 %</span></td><td class="prix" data-label="Prix">77,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/good+girl+gone+bad-brume+cheveux+-+eau+de+parfum-kilian+paris/83202912/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T01:59+01:00">28/12/2026 01:59</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge entree">Entrée</span></td><td class="marque-cell" data-label="Marque">KILIAN PARIS</td><td class="nom-cell" data-label="Nom">Good Girl Gone Bad — Brume Cheveux - Eau de parfum</td><td data-label="Remise" data-order="30"><span class="remise">-30 %</span></td><td class="prix" data-label="Prix">77,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/good+girl+gone+bad-brume+cheveux+-+eau+de+parfum-kilian+paris/83202912/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-28T01:59+01:00">28/12/2026 01:59</td><td data-label="Mouvement" data-jour="2026-12-28"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Granado</td><td class="nom-cell" data-label="Nom">Vintage — Eau de Parfum Epoque Tropical</td><td data-label="Remise" data-order="-1"></td><td class="prix" data-label="Prix">150,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/vintage-eau+de+parfum+epoque+tropical-granado/78871527/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-27T23:59+01:00">27/12/2026 23:59</td><td data-label="Mouvement" data-jour="2026-12-27"><span class="badge entree">Entrée</span></td><td class="marque-cell" data-label="Marque">Aesop</td><td class="nom-cell" data-label="Nom">Karst Eau de Parfum</td><td data-label="Remise" data-order="-1"></td><td class="prix" data-label="Prix">170,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/karst+eau+de+parfum-aesop/201345704342/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-27T23:44+01:00">27/12/2026 23:44</td><td data-label="Mouvement" data-jour="2026-12-27"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Aesop</td><td class="nom-cell" data-label="Nom">Karst Eau de Parfum</td><td data-label="Remise" data-order="30"><span class="remise">-30 %</span></td><td class="prix" data-label="Prix">119,00 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/karst+eau+de+parfum-aesop/201345704342/378">voir</a></td></tr><tr><td class="date-cell" data-label="Date" data-order="2026-12-27T20:13+01:00">27/12/2026 20:13</td><td data-label="Mouvement" data-jour="2026-12-27"><span class="badge sortie">Sortie</span></td><td class="marque-cell" data-label="Marque">Anomalia Paris</td><td class="nom-cell" data-label="Nom">Concentré — Eau de Parfum Umbra Oud</td><td data-label="Remise" data-order="50"><span class="remise">-50 %</span></td><td class="prix" data-label="Prix">127,50 €</td><td data-label="Lien"><a class="lien-offre" href="https://www.galerieslafayette.com/p/concentre-eau+de+parfum+umbra+oud-anomalia+paris/2013136917890/378">voir</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
   <script src="jquery.min.js?v=b5e2a3a665"></script>
   <script src="dataTables.min.js?v=b5e2a3a665"></script>
   <script>
